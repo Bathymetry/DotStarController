@@ -7,18 +7,25 @@
 #include <Adafruit_DotStar.h>
 #include <SPI.h>
 #include "DebounceButton.h"
+#include "DotStarBreather.h"
 #include "DotStarDimmer.h"
 
 int POWER_CHECK_PIN = 9;
 DebounceButton powerButton(POWER_CHECK_PIN);
 
-int FADE_CONTROL_PIN = A7;
-
 #define NUM_PIXELS 72
-const uint8_t MIN_BRIGHTNESS = 20;
-const uint8_t MAX_BRIGHTNESS = 200;
 Adafruit_DotStar strip(NUM_PIXELS, DOTSTAR_BRG);
 
+const unsigned long BREATH_TIME_IN = 4000;
+const unsigned long BREATH_TIME_HOLD = 2000;
+const unsigned long BREATH_TIME_OUT = 8000;
+const float BREATH_RADIUS_MIN = 1.f;
+const float BREATH_RADIUS_MAX = 15.f;
+DotStarBreather breatherModule;
+
+const int FADE_CONTROL_PIN = A7;
+const uint8_t MIN_BRIGHTNESS = 20;
+const uint8_t MAX_BRIGHTNESS = 200;
 DotStarDimmer dimmerModule;
 
 // the setup function runs once when you press reset or power the board
@@ -33,6 +40,12 @@ void setup()
 
   strip.begin();
   strip.show();
+
+  breatherModule.setup(
+    NUM_PIXELS,
+    BREATH_TIME_IN, BREATH_TIME_HOLD, BREATH_TIME_OUT,
+    BREATH_RADIUS_MIN, BREATH_RADIUS_MAX
+  );
 
   dimmerModule.setup(NUM_PIXELS, FADE_CONTROL_PIN, MIN_BRIGHTNESS, MAX_BRIGHTNESS);
   dimmerModule.reset(strip);
@@ -54,8 +67,7 @@ void loop()
     }
     else
     {
-      strip.setBrightness(0);
-      strip.show();
+      breatherModule.reset(strip);
     }
   }
 
@@ -63,6 +75,9 @@ void loop()
   {
     dimmerModule.loop(strip);
   }
+  else
+  {
+    breatherModule.loop(strip);
+  }
 
-  delay(50);
 }

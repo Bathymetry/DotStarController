@@ -17,7 +17,7 @@ void DotStarDimmer::setup(uint16_t inNumPixels, int inFadePin, uint8_t inMinBrig
 
 void DotStarDimmer::reset(Adafruit_DotStar &strip)
 {
-  strip.fill(DOTSTAR_WHITE, 0, numPixels);
+  strip.fill(DOTSTAR_WHITE);
   bForceRefresh = true;
 }
 
@@ -49,4 +49,6 @@ void DotStarDimmer::loop(Adafruit_DotStar &strip)
 
     bForceRefresh = false;
   }
+
+  delay(50);
 }
