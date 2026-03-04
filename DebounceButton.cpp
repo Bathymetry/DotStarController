@@ -3,7 +3,7 @@
 
 namespace nDebounceButton
 {
-  const unsigned long DEBOUNCE_MILLIS = 500;
+  const unsigned long DEBOUNCE_MILLIS = 250;
 }
 
 DebounceButton::DebounceButton(int pin)

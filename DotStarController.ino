@@ -7,6 +7,7 @@
 #include <Adafruit_DotStar.h>
 #include <SPI.h>
 #include "DebounceButton.h"
+#include "DotStarBreather.h"
 
 int POWER_CHECK_PIN = 9;
 DebounceButton powerButton(POWER_CHECK_PIN);
@@ -22,10 +23,15 @@ const uint8_t MAX_BRIGHTNESS = 200;
 Adafruit_DotStar strip(NUM_PIXELS, DOTSTAR_BRG);
 const uint32_t DOTSTAR_WHITE = strip.Color(255, 255, 255);
 
-const float THRESHOLD_DV = 0.02f;
+const float THRESHOLD_DV = 0.015f;
 float previousVoltage = 0.f;
 
 bool shouldForceRefresh = false;
+
+DotStarBreather breather;
+const unsigned long BREATH_IN_TIME = 4000;
+const unsigned long BREATH_HOLD_TIME = 7000;
+const unsigned long BREATH_OUT_TIME = 8000;
 
 // the setup function runs once when you press reset or power the board
 void setup()
@@ -42,6 +48,8 @@ void setup()
 
   strip.fill(DOTSTAR_WHITE, 0, NUM_PIXELS);
   shouldForceRefresh = true;
+
+  breather.setup(BREATH_IN_TIME, BREATH_HOLD_TIME, BREATH_OUT_TIME, NUM_PIXELS);
 }
 
 // the loop function runs over and over again forever
@@ -56,14 +64,19 @@ void loop()
 
     if (isPowerOn)
     {
+      strip.fill(DOTSTAR_WHITE, 0, NUM_PIXELS);
       shouldForceRefresh = true;
     }
     else
     {
       strip.setBrightness(0);
       strip.show();
+
+      breather.reset();
     }
   }
+
+  bool shouldDelay = true;
 
   if (isPowerOn)
   {
@@ -97,8 +110,21 @@ void loop()
       strip.show();
 
       shouldForceRefresh = false;
+      shouldDelay = false;
     }
   }
+  else
+  {
+    //
+    // "screensaver"
+    //
 
-  delay(50);
+    //breather.loop(strip);
+    //shouldDelay = false;
+  }
+
+  if (shouldDelay)
+  {
+    delay(50);
+  }
 }
