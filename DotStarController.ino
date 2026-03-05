@@ -16,10 +16,10 @@ DebounceButton powerButton(POWER_CHECK_PIN);
 #define NUM_PIXELS 72
 Adafruit_DotStar strip(NUM_PIXELS, DOTSTAR_BRG);
 
-const unsigned long BREATH_TIME_IN = 4000;
-const unsigned long BREATH_TIME_HOLD = 2000;
-const unsigned long BREATH_TIME_OUT = 8000;
-const float BREATH_RADIUS_MIN = 1.f;
+const unsigned long BREATH_TIME_IN = 5000;
+const unsigned long BREATH_TIME_HOLD = 10;
+const unsigned long BREATH_TIME_OUT = 5000;
+const float BREATH_RADIUS_MIN = 1.5f;
 const float BREATH_RADIUS_MAX = 15.f;
 DotStarBreather breatherModule;
 

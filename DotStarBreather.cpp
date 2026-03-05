@@ -25,6 +25,26 @@ void DotStarBreather::reset(Adafruit_DotStar &strip)
   strip.setBrightness(255);
 }
 
+inline float easeQuad(float x)
+{
+  return (x < 0.5f)? 2.f * x * x : 1.f - pow(-2.f * x + 2, 2) / 2.f;
+}
+
+inline void setPixel(Adafruit_DotStar &strip, const int i, const float distance, const float curRadius)
+{
+  if (distance <= curRadius)
+  {
+    float interp = 1.f - constrain(distance/curRadius, 0.f, 1.f);
+    uint8_t pixelBrightness = round(easeQuad(interp) * 255.f);
+    uint32_t pixelColor = Adafruit_DotStar::Color(pixelBrightness, pixelBrightness, pixelBrightness);
+    strip.setPixelColor(i, pixelColor);
+  }
+  else
+  {
+    strip.setPixelColor(i, DOTSTAR_BLACK);
+  }
+}
+
 void DotStarBreather::loop(Adafruit_DotStar &strip)
 {
   unsigned long timeCur = millis();
@@ -66,6 +86,8 @@ void DotStarBreather::loop(Adafruit_DotStar &strip)
         interp = 1.f - interp;
       }
 
+      interp = easeQuad(interp);
+
       float curRadius = (maxRadius - minRadius) * interp + minRadius;
 
       {
@@ -75,16 +97,7 @@ void DotStarBreather::loop(Adafruit_DotStar &strip)
         for (int i = 0; i < halfPixels; ++i)
         {
           float distance = (float)(halfPixels - i);
-          if (distance <= curRadius)
-          {
-            uint8_t pixelBrightness = round((1.f - distance / curRadius) * 255.f);
-            uint32_t pixelColor = Adafruit_DotStar::Color(pixelBrightness, pixelBrightness, pixelBrightness);
-            strip.setPixelColor(i, pixelColor);
-          }
-          else
-          {
-            strip.setPixelColor(i, DOTSTAR_BLACK);
-          }
+          setPixel(strip, i, distance, curRadius);
         }
 
         // set center if we have one
@@ -97,16 +110,7 @@ void DotStarBreather::loop(Adafruit_DotStar &strip)
         for (int i = secondStart; i < numPixels; ++i)
         {
           float distance = (float)(i - halfPixels);
-          if (distance <= curRadius)
-          {
-            uint8_t pixelBrightness = round((1.f - distance / curRadius) * 255.f);
-            uint32_t pixelColor = Adafruit_DotStar::Color(pixelBrightness, pixelBrightness, pixelBrightness);
-            strip.setPixelColor(i, pixelColor);
-          }
-          else
-          {
-            strip.setPixelColor(i, DOTSTAR_BLACK);
-          }
+          setPixel(strip, i, distance, curRadius);
         }
 
         //const float cMinBrightness = 20.f;
