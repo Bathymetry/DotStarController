@@ -73,11 +73,14 @@ void loop()
 
   if (isPowerOn)
   {
-    dimmerModule.loop(strip);
+    dimmerModule.loop_enabled(strip);
   }
   else
   {
-    breatherModule.loop(strip);
+    dimmerModule.loop_disabled(strip);
+
+    float dimmerVoltage = dimmerModule.getNormalizedVoltage();
+    breatherModule.loop(strip, dimmerVoltage);
   }
 
 }

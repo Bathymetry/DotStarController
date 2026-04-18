@@ -3,6 +3,7 @@
 
 const uint32_t DOTSTAR_BLACK = Adafruit_DotStar::Color(0, 0, 0);
 const uint32_t DOTSTAR_WHITE = Adafruit_DotStar::Color(255, 255, 255);
+const float DISABLE_VOLTAGE = 0.5f;
 
 void DotStarBreather::setup(uint16_t inNumPixels, unsigned long inTimeIn, unsigned long inTimeHold, unsigned long inTimeOut, float inMinRadius, float inMaxRadius)
 {
@@ -25,6 +26,16 @@ void DotStarBreather::reset(Adafruit_DotStar &strip)
   strip.setBrightness(255);
 }
 
+void DotStarBreather::disable(Adafruit_DotStar &strip)
+{
+  state = BreathState::BREATH_DISABLED;
+  timeStart = millis();
+
+  strip.fill(DOTSTAR_BLACK);
+  strip.setBrightness(255);
+  strip.show();
+}
+
 inline float easeQuad(float x)
 {
   return (x < 0.5f)? 2.f * x * x : 1.f - pow(-2.f * x + 2, 2) / 2.f;
@@ -45,8 +56,28 @@ inline void setPixel(Adafruit_DotStar &strip, const int i, const float distance,
   }
 }
 
-void DotStarBreather::loop(Adafruit_DotStar &strip)
+void DotStarBreather::loop(Adafruit_DotStar &strip, float dimmerVoltage)
 {
+  switch (state)
+  {
+    case BreathState::BREATH_DISABLED:
+      loop_disabled(strip, dimmerVoltage);
+      break;
+
+    default:
+      loop_enabled(strip, dimmerVoltage);
+      break;
+  }
+}
+
+void DotStarBreather::loop_enabled(Adafruit_DotStar &strip, float dimmerVoltage)
+{
+  if (dimmerVoltage <= DISABLE_VOLTAGE)
+  {
+    disable(strip);
+    return;
+  }
+
   unsigned long timeCur = millis();
   unsigned long dt = timeCur - timeStart;
 
@@ -120,5 +151,17 @@ void DotStarBreather::loop(Adafruit_DotStar &strip)
       }
 
       strip.show();
+  }
+}
+
+void DotStarBreather::loop_disabled(Adafruit_DotStar &strip, float dimmerVoltage)
+{
+  if (dimmerVoltage > DISABLE_VOLTAGE)
+  {
+    reset(strip);
+  }
+  else
+  {
+    delay(250);
   }
 }

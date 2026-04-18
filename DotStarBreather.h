@@ -9,9 +9,13 @@ class DotStarBreather
 public:
   void setup(uint16_t inNumPixels, unsigned long inTimeIn, unsigned long inTimeHold, unsigned long inTimeOut, float inMinRadius, float inMaxRadius);
   void reset(Adafruit_DotStar &strip);
-  void loop(Adafruit_DotStar &strip);
+  void loop(Adafruit_DotStar &strip, float dimmerVoltage);
 
 private:
+  void disable(Adafruit_DotStar &strip);
+  void loop_enabled(Adafruit_DotStar &strip, float dimmerVoltage);
+  void loop_disabled(Adafruit_DotStar &strip, float dimmerVoltage);
+
   inline unsigned long getBreathTime() const
   {
     switch (state)
@@ -23,6 +27,8 @@ private:
         return timeHold;
       case BreathState::BREATH_OUT:
         return timeOut;
+      case BreathState::BREATH_DISABLED:
+        return 0.f;
     }
   }
 
@@ -41,7 +47,8 @@ private:
     BREATH_IN = 0,
     BREATH_HOLDIN,
     BREATH_OUT,
-    BREATH_HOLDOUT
+    BREATH_HOLDOUT,
+    BREATH_DISABLED
   } state = BreathState::BREATH_IN;
 };
 

@@ -9,7 +9,12 @@ class DotStarDimmer
 public:
   void setup(uint16_t inNumPixels, int inFadePin, uint8_t inMinBrightness, uint8_t inMaxBrightness);
   void reset(Adafruit_DotStar &strip);
-  void loop(Adafruit_DotStar &strip);
+  void loop_disabled(Adafruit_DotStar &strip);
+  void loop_enabled(Adafruit_DotStar &strip);
+  float getNormalizedVoltage() const;
+
+private:
+  float readDimmerVoltage() const;
 
 private:
   uint16_t numPixels;
